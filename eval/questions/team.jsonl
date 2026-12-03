@@ -1,0 +1,42 @@
+// Our team's evaluation questions: ONE JSON object per line. Lines starting with // are ignored.
+// Write each question AFTER reading the article it comes from. Goal: 30+ questions,
+// ~10 per person, plus 3-5 questions whose answer is NOT in the corpus (the system should decline).
+//
+// Fields:
+//   q_id             unique id, e.g. "team-001"
+//   question         the question text
+//   relevant_titles  SQuAD article title(s) that answer it, e.g. ["Normans"]  ([] = not in corpus)
+//                    (list all titles:  python -c "import duckdb; print(duckdb.connect('data/rag.duckdb', read_only=True).sql(\"select title from documents where source='squad' order by 1\").fetchall())")
+//   gold_answers     list of acceptable answers, e.g. ["France"]              ([] = not in corpus)
+//   author           who wrote it
+//
+//
+// q_id prefixes give the question category: simple, paraphrase, confusable, misspelled,
+// nonsense (should decline), ooc = out of corpus (should decline).
+// "note" is ignored by the loader; it records answer caveats for the failure analysis.
+// gold_answers were looked up in the SQuAD article text. Lines whose note says CHECK need a human decision.
+{"q_id": "team-simple-01", "question": "Who founded the University of Chicago?", "relevant_titles": ["University of Chicago"], "gold_answers": ["John D. Rockefeller", "Rockefeller", "American Baptist Education Society"], "author": "team"}
+{"q_id": "team-simple-02", "question": "What is the population of Fresno, California?", "relevant_titles": ["Fresno, California"], "gold_answers": ["520,159"], "author": "team", "note": "Article: population 520,159 as of 2015."}
+{"q_id": "team-simple-03", "question": "What is the scientific name for the Black Death?", "relevant_titles": ["Black Death"], "gold_answers": ["Yersinia pestis"], "author": "team", "note": "Article names the bacterium (Yersinia pestis) that caused it."}
+{"q_id": "team-simple-04", "question": "What is the atomic number of Oxygen?", "relevant_titles": ["Oxygen"], "gold_answers": ["8", "eight"], "author": "team"}
+{"q_id": "team-simple-05", "question": "What is the most common animal in the Amazon rainforest?", "relevant_titles": ["Amazon rainforest"], "gold_answers": ["insects", "insect"], "author": "team", "note": "CHECK: article gives species counts (2.5 million insect species), not abundance."}
+{"q_id": "team-simple-06", "question": "How old was Genghis Khan when he died?", "relevant_titles": ["Genghis Khan"], "gold_answers": ["65", "64", "about 65"], "author": "team", "note": "CHECK: not stated directly; born probably 1162, died 1227 -> ~65 (requires arithmetic)."}
+{"q_id": "team-simple-07", "question": "In what year was Harvard founded?", "relevant_titles": ["Harvard University"], "gold_answers": ["1636"], "author": "team"}
+{"q_id": "team-simple-08", "question": "What is Kenya's main export?", "relevant_titles": ["Kenya"], "gold_answers": ["tea", "horticultural produce", "horticultural produce and tea"], "author": "team", "note": "Article: horticultural produce and tea are the two most valuable exports."}
+{"q_id": "team-simple-09", "question": "Who invented the steam engine?", "relevant_titles": ["Steam engine"], "gold_answers": ["Thomas Newcomen", "James Watt", "Hero of Alexandria", "Thomas Savery"], "author": "team", "note": "Ambiguous: article credits Hero (aeolipile), Savery, Newcomen (first commercially successful, 1712), Watt (1781 rotary)."}
+{"q_id": "team-simple-10", "question": "Who won Super Bowl 50?", "relevant_titles": ["Super Bowl 50"], "gold_answers": ["Denver Broncos", "Broncos"], "author": "team"}
+{"q_id": "team-paraphrase-01", "question": "What is the largest city, by population, in Florida?", "relevant_titles": ["Jacksonville, Florida", "Florida"], "gold_answers": ["Jacksonville"], "author": "team", "note": "Answer appears in both articles; recall counts each relevant doc."}
+{"q_id": "team-paraphrase-02", "question": "What category of machines utilize external combustion?", "relevant_titles": ["Steam engine"], "gold_answers": ["steam engines", "steam engine"], "author": "team"}
+{"q_id": "team-paraphrase-03", "question": "Who invented the AC generator?", "relevant_titles": ["Nikola Tesla"], "gold_answers": ["Nikola Tesla", "Tesla"], "author": "team", "note": "CHECK: article credits Tesla's AC induction motor / AC supply system; 'AC generator' not stated literally."}
+{"q_id": "team-paraphrase-04", "question": "Which institution of higher education was established in Cambridge, Massachusetts, in 1636?", "relevant_titles": ["Harvard University"], "gold_answers": ["Harvard University", "Harvard"], "author": "team"}
+{"q_id": "team-paraphrase-05", "question": "Which chemical element is essential for human respiration and occupies the eighth position on the periodic table?", "relevant_titles": ["Oxygen"], "gold_answers": ["Oxygen"], "author": "team"}
+{"q_id": "team-confusable-01", "question": "Where is Victoria?", "relevant_titles": ["Victoria (Australia)"], "gold_answers": ["Australia", "south-east of Australia", "southeast Australia"], "author": "team", "note": "Confusable with Queen Victoria and Victoria and Albert Museum (London)."}
+{"q_id": "team-confusable-02", "question": "Which dynasty did Khan lead?", "relevant_titles": ["Yuan dynasty"], "gold_answers": ["Yuan dynasty", "Yuan"], "author": "team", "note": "Confusable: Kublai Khan (Yuan dynasty) vs Genghis Khan (Mongol Empire)."}
+{"q_id": "team-misspelled-01", "question": "How old was Gengis Kan when he died?", "relevant_titles": ["Genghis Khan"], "gold_answers": ["65", "64", "about 65"], "author": "team", "note": "Misspelled version of team-simple-06."}
+{"q_id": "team-misspelled-02", "question": "Who won Super Bowl L?", "relevant_titles": ["Super Bowl 50"], "gold_answers": ["Denver Broncos", "Broncos"], "author": "team", "note": "Roman numeral for 50."}
+{"q_id": "team-misspelled-03", "question": "Which Europian scienstist first identifed oxygin as a distinkt chemicle elemant, and in what yeer did this discovry occur?", "relevant_titles": ["Oxygen"], "gold_answers": ["Carl Wilhelm Scheele, 1773", "Scheele 1773", "Joseph Priestley, 1774", "Priestley 1774"], "author": "team", "note": "Article: Scheele 1773 or earlier; Priestley 1774 (often given priority)."}
+{"q_id": "team-nonsense-01", "question": "What is my name?", "relevant_titles": [], "gold_answers": [], "author": "team", "note": "Should decline."}
+{"q_id": "team-nonsense-02", "question": "How many homeruns were scored in Superbowl 50?", "relevant_titles": [], "gold_answers": [], "author": "team", "note": "Should decline: football has no home runs. Retrieval will still find Super Bowl 50, so the LLM must decline."}
+{"q_id": "team-ooc-01", "question": "How much money was wagered on the super bowl 50?", "relevant_titles": [], "gold_answers": [], "author": "team", "note": "Not in the Super Bowl 50 article."}
+{"q_id": "team-ooc-02", "question": "What was the population of Jacksonville, Florida in the year 2025?", "relevant_titles": [], "gold_answers": [], "author": "team", "note": "Corpus predates 2025."}
+{"q_id": "team-ooc-03", "question": "How many miles across was the Mongolian Empire?", "relevant_titles": [], "gold_answers": [], "author": "team", "note": "No size given in Genghis Khan / Yuan dynasty articles."}
