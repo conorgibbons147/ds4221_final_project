@@ -1,0 +1,3 @@
+// The 10 questions we received from our partner team, same format as team.jsonl.
+// Use q_ids "partner-001" ... and put the partner team member's name as author.
+// {"q_id": "partner-001", "question": "...", "relevant_titles": ["..."], "gold_answers": ["..."], "author": "..."}

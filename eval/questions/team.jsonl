@@ -1,0 +1,16 @@
+// Our team's evaluation questions: ONE JSON object per line. Lines starting with // are ignored.
+// Write each question AFTER reading the article it comes from. Goal: 30+ questions,
+// ~10 per person, plus 3-5 questions whose answer is NOT in the corpus (the system should decline).
+//
+// Fields:
+//   q_id             unique id, e.g. "team-001"
+//   question         the question text
+//   relevant_titles  SQuAD article title(s) that answer it, e.g. ["Normans"]  ([] = not in corpus)
+//                    (list all titles:  python -c "import duckdb; print(duckdb.connect('data/rag.duckdb', read_only=True).sql(\"select title from documents where source='squad' order by 1\").fetchall())")
+//   gold_answers     list of acceptable answers, e.g. ["France"]              ([] = not in corpus)
+//   author           who wrote it
+//
+// Format examples (remove the leading // to use a line):
+// {"q_id": "team-001", "question": "In what country is Normandy located?", "relevant_titles": ["Normans"], "gold_answers": ["France"], "author": "Will Wert"}
+// {"q_id": "team-002", "question": "Which NFL team represented the AFC at Super Bowl 50?", "relevant_titles": ["Super Bowl 50"], "gold_answers": ["Denver Broncos"], "author": "Conor Gibbons"}
+// {"q_id": "team-003", "question": "Who won the 2022 FIFA World Cup?", "relevant_titles": [], "gold_answers": [], "author": "Dylan Dietrich"}
