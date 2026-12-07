@@ -1,0 +1,2 @@
+config,llm,question_set,n,answerable,exact_match,f1,judge_mean_0to2,citation_ok,retrieval_hit@5,declined,decline_correct,retrieval_ms,llm_ms
+minilm/win256o32/hnsw,llama3.2:3b,team,25,20,0.6,0.645,1.4,0.7,0.95,0.32,1.0,304.08,7309.48

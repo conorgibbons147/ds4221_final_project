@@ -44,9 +44,14 @@ def reciprocal_rank(hits: list[dict], relevant_doc_ids: list[str]) -> float:
 # Answers (copied in spirit from the official SQuAD v1.1 evaluation script)
 # ---------------------------------------------------------------------------
 
+# A citation marker: square brackets holding numbers, commas, spaces and
+# ranges, e.g. [1]  [2, 3]  [1-5]
+CITATION = r"\[([\d,\s\-–]+)\]"
+
+
 def strip_citations(answer: str) -> str:
-    """Remove citation markers like [1] or [2, 3] before scoring."""
-    return re.sub(r"\[\s*\d+(\s*,\s*\d+)*\s*\]", "", answer).strip()
+    """Remove citation markers like [1], [2, 3] or [1-5] before scoring."""
+    return re.sub(CITATION, "", answer).strip()
 
 
 def normalize_answer(text: str) -> str:
@@ -78,8 +83,13 @@ def best_over_golds(metric, prediction: str, golds: list[str]) -> float:
 
 
 def cited_source_numbers(answer: str) -> list[int]:
-    """'Denver Broncos [1][3]' -> [1, 3]"""
+    """'Denver Broncos [1][3]' -> [1, 3];  '... [2-4]' -> [2, 3, 4]"""
     numbers = []
-    for group in re.findall(r"\[([\d,\s]+)\]", answer):
-        numbers += [int(n) for n in re.findall(r"\d+", group)]
+    for group in re.findall(CITATION, answer):
+        for part in group.split(","):
+            ends = [int(n) for n in re.findall(r"\d+", part)]
+            if len(ends) == 2:                       # a range like 2-4
+                numbers += list(range(ends[0], ends[1] + 1))
+            else:
+                numbers += ends
     return numbers

@@ -25,7 +25,7 @@ import argparse
 
 import numpy as np
 
-from eval.common import load_questions
+from eval.common import add_sets_argument, load_questions
 from rag import config
 from rag.retrieve import Retriever
 
@@ -34,10 +34,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", default=config.DEFAULT_MODEL, choices=list(config.MODELS))
     parser.add_argument("--chunker", default=config.DEFAULT_CHUNKER, choices=config.CHUNKERS)
+    add_sets_argument(parser)
     args = parser.parse_args()
 
     retriever = Retriever(args.model, args.chunker, "flat")
-    questions = load_questions(retriever.con)
+    questions = load_questions(retriever.con, args.sets)
     hits = retriever.search_many([q["question"] for q in questions], 1)
     top1 = np.array([h[0]["score"] for h in hits])
     answerable = np.array([bool(q["relevant_doc_ids"]) for q in questions])

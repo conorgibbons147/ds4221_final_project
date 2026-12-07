@@ -51,7 +51,20 @@ export RAG_DATA_DIR=~/ds4221_data
 ```
 
 LLM endpoint: any OpenAI-compatible server works, such as the course
-endpoint or a local Ollama install.
+endpoint or a local Ollama install. Our results use a local Ollama server
+running `llama3.2:3b`, which is the default in `rag/config.py`, so no
+environment variables are needed for it. Ollama can be installed without
+admin rights:
+
+```bash
+mkdir -p ~/ollama && cd ~/ollama
+curl -fsSL -o ollama.tar.zst https://ollama.com/download/ollama-linux-amd64.tar.zst
+pip install zstandard && python -c "import zstandard, tarfile; tarfile.open(fileobj=zstandard.ZstdDecompressor().stream_reader(open('ollama.tar.zst','rb')), mode='r|').extractall('.', filter='data')"
+~/ollama/bin/ollama serve &          # starts the server on localhost:11434
+~/ollama/bin/ollama pull llama3.2:3b
+```
+
+To use a different server instead, set these variables:
 
 ```bash
 export LLM_BASE_URL=https://<course-endpoint>/v1
