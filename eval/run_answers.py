@@ -18,9 +18,9 @@ For every question we generate an answer with rag/generate.py and score it:
                      For questions with NO relevant document, declining is
                      the CORRECT behavior (decline_correct = 1).
 
-Outputs:
-    results/answers_per_question.csv
-    results/answers_summary.csv
+Outputs (one pair of files per configuration, e.g. bge_para_hnsw):
+    results/answers_per_question_<model>_<chunker>_<index>.csv
+    results/answers_summary_<model>_<chunker>_<index>.csv
 
 Usage:
     python -m eval.run_answers                          # all questions (slow: 1-2 LLM calls each)
@@ -90,7 +90,9 @@ def main():
         answerable = bool(relevant)
 
         # Which documents did the answer cite? [n] refers to hits[n-1].
-        cited_docs = {hits[n - 1]["doc_id"] for n in cited_source_numbers(answer) if 1 <= n <= len(hits)}
+        # A declined answer ("I don't know ... [1-5]") cites nothing as evidence.
+        cited_docs = set() if result["declined"] else {
+            hits[n - 1]["doc_id"] for n in cited_source_numbers(answer) if 1 <= n <= len(hits)}
 
         row = {
             "question_set": q["question_set"], "q_id": q["q_id"], "author": q["author"],
@@ -118,7 +120,8 @@ def main():
     df = pd.DataFrame(rows)
     df.insert(0, "config", retriever.name)
     df.insert(1, "llm", config.LLM_MODEL)
-    df.to_csv(results_path("answers_per_question.csv", args.sets), index=False)
+    tag = f"{args.model}_{args.chunker}_{args.index}"   # so each configuration gets its own files
+    df.to_csv(results_path(f"answers_per_question_{tag}.csv", args.sets), index=False)
 
     # One summary row per question set. (mean() skips empty cells, so EM/F1
     # are averaged over answerable questions only, decline_correct over the rest.)
@@ -132,10 +135,10 @@ def main():
         summary = summary.rename(columns={"judge": "judge_mean_0to2"})
     summary.insert(0, "config", retriever.name)
     summary.insert(1, "llm", config.LLM_MODEL)
-    summary.to_csv(results_path("answers_summary.csv", args.sets), index=False)
+    summary.to_csv(results_path(f"answers_summary_{tag}.csv", args.sets), index=False)
     print()
     print(summary.to_string(index=False))
-    print(f"\nwrote {results_path('answers_summary.csv', args.sets)} (+ per-question file)")
+    print(f"\nwrote {results_path(f'answers_summary_{tag}.csv', args.sets)} (+ per-question file)")
 
 
 if __name__ == "__main__":

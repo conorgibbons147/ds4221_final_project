@@ -1,0 +1,2 @@
+config,llm,question_set,n,answerable,exact_match,f1,judge_mean_0to2,citation_ok,retrieval_hit@5,declined,decline_correct,retrieval_ms,llm_ms
+minilm/para/hnsw,llama3.2:3b,team,25,20,0.45,0.563,1.25,0.65,0.95,0.36,1.0,171.636,3892.74
