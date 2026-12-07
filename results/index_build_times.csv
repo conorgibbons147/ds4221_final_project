@@ -1,0 +1,5 @@
+model,chunker,n_vectors,flat_build_s,hnsw_build_s,hnsw_M,hnsw_efConstruction
+minilm,para,220963,0.207,100.62,32,200
+minilm,win256o32,129112,0.113,29.41,32,200
+bge,para,220963,0.142,88.45,32,200
+bge,win256o32,129112,0.086,27.45,32,200

@@ -1,0 +1,5 @@
+model,chunker,n_chunks,embed_seconds,device
+minilm,para,220963,2698.98,cuda:0
+minilm,win256o32,129112,2293.69,cuda:0
+bge,para,220963,5596.68,cuda:0
+bge,win256o32,129112,4681.78,cuda:0

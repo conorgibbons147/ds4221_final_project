@@ -34,7 +34,7 @@ import re
 import pandas as pd
 from tqdm import tqdm
 
-from eval.common import load_questions, results_path
+from eval.common import add_sets_argument, load_questions, results_path
 from eval.metrics import (best_over_golds, cited_source_numbers, exact_match,
                           strip_citations, token_f1)
 from rag import config
@@ -69,7 +69,7 @@ def main():
     parser.add_argument("--model", default=config.DEFAULT_MODEL, choices=list(config.MODELS))
     parser.add_argument("--chunker", default=config.DEFAULT_CHUNKER, choices=config.CHUNKERS)
     parser.add_argument("--index", default="hnsw", choices=["flat", "hnsw"])
-    parser.add_argument("--sets", nargs="+", default=None, help="question sets (default: all)")
+    add_sets_argument(parser)
     parser.add_argument("--limit", type=int, default=None, help="max questions PER SET")
     parser.add_argument("--no-judge", action="store_true", help="skip the LLM judge")
     args = parser.parse_args()
@@ -118,7 +118,7 @@ def main():
     df = pd.DataFrame(rows)
     df.insert(0, "config", retriever.name)
     df.insert(1, "llm", config.LLM_MODEL)
-    df.to_csv(results_path("answers_per_question.csv"), index=False)
+    df.to_csv(results_path("answers_per_question.csv", args.sets), index=False)
 
     # One summary row per question set. (mean() skips empty cells, so EM/F1
     # are averaged over answerable questions only, decline_correct over the rest.)
@@ -132,10 +132,10 @@ def main():
         summary = summary.rename(columns={"judge": "judge_mean_0to2"})
     summary.insert(0, "config", retriever.name)
     summary.insert(1, "llm", config.LLM_MODEL)
-    summary.to_csv(results_path("answers_summary.csv"), index=False)
+    summary.to_csv(results_path("answers_summary.csv", args.sets), index=False)
     print()
     print(summary.to_string(index=False))
-    print(f"\nwrote {results_path('answers_summary.csv')} and answers_per_question.csv")
+    print(f"\nwrote {results_path('answers_summary.csv', args.sets)} (+ per-question file)")
 
 
 if __name__ == "__main__":

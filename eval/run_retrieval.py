@@ -22,7 +22,7 @@ import argparse
 
 import pandas as pd
 
-from eval.common import load_questions, results_path
+from eval.common import add_sets_argument, load_questions, results_path
 from eval.metrics import recall_at_k, reciprocal_rank
 from rag import config
 from rag.db import connect
@@ -38,10 +38,11 @@ def main():
     parser.add_argument("--chunkers", nargs="+", default=config.CHUNKERS, choices=config.CHUNKERS)
     parser.add_argument("--indexes", nargs="+", default=["flat", "hnsw"], choices=["flat", "hnsw"])
     parser.add_argument("--ef", type=int, default=config.DEFAULT_EF_SEARCH, help="HNSW efSearch")
+    add_sets_argument(parser)
     args = parser.parse_args()
 
     con = connect(read_only=True)
-    questions = [q for q in load_questions(con) if q["relevant_doc_ids"]]
+    questions = [q for q in load_questions(con, args.sets) if q["relevant_doc_ids"]]
     texts = [q["question"] for q in questions]
 
     per_question = []
@@ -71,7 +72,7 @@ def main():
                     })
 
     df = pd.DataFrame(per_question)
-    df.to_csv(results_path("retrieval_per_question.csv"), index=False)
+    df.to_csv(results_path("retrieval_per_question.csv", args.sets), index=False)
 
     # Average per (configuration, question set). The mean of the reciprocal ranks is the MRR.
     summary = (df.groupby(["model", "chunker", "index", "question_set"])
@@ -81,10 +82,10 @@ def main():
                       mrr=("rr", "mean"))
                  .round(3)
                  .reset_index())
-    summary.to_csv(results_path("retrieval_summary.csv"), index=False)
+    summary.to_csv(results_path("retrieval_summary.csv", args.sets), index=False)
     print()
     print(summary.to_string(index=False))
-    print(f"\nwrote {results_path('retrieval_summary.csv')} and retrieval_per_question.csv")
+    print(f"\nwrote {results_path('retrieval_summary.csv', args.sets)} (+ per-question file)")
 
 
 if __name__ == "__main__":

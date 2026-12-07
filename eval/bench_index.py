@@ -37,7 +37,7 @@ import pandas as pd
 matplotlib.use("Agg")   # draw to a file, no window needed
 import matplotlib.pyplot as plt  # noqa: E402
 
-from eval.common import load_questions, results_path  # noqa: E402
+from eval.common import add_sets_argument, load_questions, results_path  # noqa: E402
 from eval.metrics import recall_at_k  # noqa: E402
 from rag import config  # noqa: E402
 from rag.embed import embed_queries  # noqa: E402
@@ -71,11 +71,12 @@ def main():
     parser.add_argument("--chunker", default=config.DEFAULT_CHUNKER, choices=config.CHUNKERS)
     parser.add_argument("--threads", type=int, default=1,
                         help="CPU threads for FAISS (1 = measure a single query stream)")
+    add_sets_argument(parser)
     args = parser.parse_args()
 
     # We reuse a flat Retriever just for its model and its row -> doc lookup.
     retriever = Retriever(args.model, args.chunker, "flat")
-    questions = [q for q in load_questions(retriever.con) if q["relevant_doc_ids"]]
+    questions = [q for q in load_questions(retriever.con, args.sets) if q["relevant_doc_ids"]]
     vectors = load_vectors(args.model, args.chunker)
     print(f"{args.model}/{args.chunker}: {len(vectors)} vectors, {len(questions)} queries")
 
@@ -127,7 +128,7 @@ def main():
     df.insert(2, "n_vectors", len(vectors))
     df["query_embed_ms"] = embed_ms
     df = df.round(4)
-    out_csv = results_path(f"index_benchmark_{args.model}_{args.chunker}.csv")
+    out_csv = results_path(f"index_benchmark_{args.model}_{args.chunker}.csv", args.sets)
     df.to_csv(out_csv, index=False)
 
     # --- Plot: speed vs accuracy ------------------------------------------------
@@ -145,7 +146,7 @@ def main():
     ax.legend()
     ax.grid(alpha=0.3)
     fig.tight_layout()
-    out_png = results_path(f"index_benchmark_{args.model}_{args.chunker}.png")
+    out_png = results_path(f"index_benchmark_{args.model}_{args.chunker}.png", args.sets)
     fig.savefig(out_png, dpi=150)
 
     print()

@@ -20,6 +20,19 @@ def load_questions(con, question_sets: list[str] | None = None) -> list[dict]:
     return questions
 
 
-def results_path(filename: str):
+def results_path(filename: str, question_sets: list[str] | None = None):
+    """Where to save a result file. If the evaluation ran on only some
+    question sets, their names are added to the file name
+    (e.g. retrieval_summary_team.csv) so it doesn't overwrite the full run."""
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    if question_sets:
+        stem, dot, ext = filename.rpartition(".")
+        filename = f"{stem}_{'_'.join(sorted(question_sets))}{dot}{ext}"
     return config.RESULTS_DIR / filename
+
+
+def add_sets_argument(parser) -> None:
+    """The --sets option shared by all evaluation scripts."""
+    parser.add_argument("--sets", nargs="+", default=None,
+                        choices=["team", "partner", "squad_dev"],
+                        help="only evaluate these question sets (default: all)")
